@@ -1,0 +1,54 @@
+# Stock Market Prediction - Default Configuration
+project:
+  name: "Quantitative Stock Price Forecasting & Hybrid Stacking System"
+  version: "2.1.0"
+  random_seed: 42
+
+data:
+  default_ticker: "MSFT"
+  default_period: "2y"
+  test_size: 0.2
+  min_required_records: 120
+
+features:
+  lookback_window: 30
+  rsi_period: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bollinger_period: 20
+  bollinger_std_dev: 2.0
+  ema_fast: 20
+  ema_mid: 50
+  ema_slow: 200
+  atr_period: 14
+
+models:
+  linear:
+    model_type: "ridge"
+    alpha: 1.0
+
+  svr:
+    kernel: "rbf"
+    c_param: 10.0
+    epsilon: 0.05
+    gamma: "scale"
+
+  lstm:
+    hidden_dim: 64
+    num_layers: 2
+    dropout: 0.2
+    learning_rate: 0.005
+    epochs: 45
+    batch_size: 32
+    early_stopping_patience: 8
+
+  hybrid:
+    method: "stacking" # "stacking" or "inverse_variance"
+    meta_regressor: "ridge"
+    meta_alpha: 1.0
+
+backtest:
+  initial_capital: 10000.0
+  commission_bps: 10 # 0.10% per transaction
+  trading_threshold: 0.001 # 0.1% expected price increase to trigger long entry

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stock-market-prediction-algorithm"
+version = "2.1.0"
+description = "Institutional-grade Stock Market Forecasting System implementing Hybrid LSTM-SVR-Ridge Stacking Ensembles and Quantitative Backtesting."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Chaitanya Gaur" }
+]
+dependencies = [
+    "streamlit>=1.30.0",
+    "yfinance>=0.2.35",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "scikit-learn>=1.3.0",
+    "scipy>=1.10.0",
+    "plotly>=5.18.0",
+    "pyyaml>=6.0.1",
+    "torch>=2.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "black>=23.10.0",
+    "flake8>=6.1.0"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
