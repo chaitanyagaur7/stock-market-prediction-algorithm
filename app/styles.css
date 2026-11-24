@@ -1,0 +1,64 @@
+/* Custom Executive Dashboard Styling */
+
+.main-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.2rem;
+}
+
+.subtitle {
+    font-size: 1.05rem;
+    color: #64748B;
+    margin-bottom: 1.5rem;
+}
+
+.metric-badge {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.metric-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #64748B;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+.metric-val {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.research-card {
+    background: #F1F5F9;
+    border-left: 4px solid #0284C7;
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+}
+
+.citation-box {
+    background: #FAFAFA;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    padding: 0.8rem;
+    margin: 0.6rem 0;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+.footer-text {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 0.85rem;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E2E8F0;
+}
