@@ -8,11 +8,11 @@ Academic References:
 - Wolpert, D. H. (1992). 'Stacked generalization.'
 """
 
+import os
 from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import Ridge
 from src.models.base import BaseForecaster
 from src.models.linear_model import RegularizedLinearForecaster
 from src.models.svr_model import SVRForecaster
@@ -20,6 +20,14 @@ from src.models.lstm_model import LSTMForecaster
 from src.utils.logger import get_logger
 
 logger = get_logger("HybridEnsemble")
+
+_USE_SKLEARN_META = False
+if os.getenv("USE_SKLEARN", "1") != "0":
+    try:
+        from sklearn.linear_model import Ridge
+        _USE_SKLEARN_META = True
+    except Exception:
+        _USE_SKLEARN_META = False
 
 
 class HybridStackingEnsemble(BaseForecaster):
@@ -66,10 +74,13 @@ class HybridStackingEnsemble(BaseForecaster):
             patience=lstm_patience,
         )
 
-        # Meta-learner: Regularized non-negative constrained Ridge
-        self.meta_learner = Ridge(alpha=meta_alpha, positive=True, fit_intercept=True)
+        if _USE_SKLEARN_META:
+            self.meta_learner = Ridge(alpha=meta_alpha, positive=True, fit_intercept=True)
+        else:
+            self.meta_learner = None
+
         self.weights: Dict[str, float] = {}
-        self.residual_std: float = 0.01  # Estimated from training residuals
+        self.residual_std: float = 0.01
 
     def fit(  # type: ignore[override]
         self,
@@ -80,11 +91,6 @@ class HybridStackingEnsemble(BaseForecaster):
     ) -> "HybridStackingEnsemble":
         """
         Fit all base estimators and learn stacking meta-weights.
-
-        Args:
-            X_seq: 3D sequence array for LSTM (N, lookback, features).
-            X_tab: 2D tabular array for SVR & Linear models (N, features).
-            y: Aligned 1D target price array.
         """
         logger.info("Training Level-0 Base Forecasters...")
 
@@ -93,7 +99,7 @@ class HybridStackingEnsemble(BaseForecaster):
         self.svr_model.fit(X_tab, y)
         self.lstm_model.fit(X_seq, y)
 
-        # 2. Generate Base In-Sample / Out-of-Fold Predictions
+        # 2. Generate Base Predictions
         pred_linear = self.linear_model.predict(X_tab)
         pred_svr = self.svr_model.predict(X_tab)
         pred_lstm = self.lstm_model.predict(X_seq)
@@ -102,7 +108,7 @@ class HybridStackingEnsemble(BaseForecaster):
         M_train = np.column_stack([pred_lstm, pred_svr, pred_linear])
 
         # 4. Fit Meta-Learner or Dynamic Inverse-Variance Weighting
-        if self.method == "stacking":
+        if self.method == "stacking" and _USE_SKLEARN_META and self.meta_learner is not None:
             self.meta_learner.fit(M_train, y)
             coefs = self.meta_learner.coef_
             intercept = self.meta_learner.intercept_
@@ -116,7 +122,7 @@ class HybridStackingEnsemble(BaseForecaster):
                 "intercept": float(intercept),
             }
         else:
-            # Dynamic Inverse-Variance Weighting
+            # Dynamic Inverse-Variance Weighting in pure NumPy
             var_lstm = np.var(y - pred_lstm) + 1e-8
             var_svr = np.var(y - pred_svr) + 1e-8
             var_lin = np.var(y - pred_linear) + 1e-8
@@ -146,7 +152,7 @@ class HybridStackingEnsemble(BaseForecaster):
         self, p_lstm: np.ndarray, p_svr: np.ndarray, p_linear: np.ndarray
     ) -> np.ndarray:
         """Combine base predictions using learned meta-parameters."""
-        if self.method == "stacking" and hasattr(self.meta_learner, "coef_"):
+        if self.method == "stacking" and _USE_SKLEARN_META and self.meta_learner is not None and hasattr(self.meta_learner, "coef_"):
             M = np.column_stack([p_lstm, p_svr, p_linear])
             return self.meta_learner.predict(M)
         else:
@@ -162,9 +168,6 @@ class HybridStackingEnsemble(BaseForecaster):
     ) -> Dict[str, np.ndarray]:
         """
         Generate predictions for all individual base models and the hybrid ensemble.
-
-        Returns:
-            Dict containing arrays for 'lstm', 'svr', 'linear', and 'hybrid'.
         """
         if not self.is_fitted:
             raise RuntimeError(f"{self.name} is not fitted yet.")
@@ -184,7 +187,6 @@ class HybridStackingEnsemble(BaseForecaster):
     def predict(self, X_seq: np.ndarray, X_tab: Optional[np.ndarray] = None) -> np.ndarray:  # type: ignore[override]
         """Generate hybrid ensemble predictions."""
         if X_tab is None:
-            # If only sequence is provided, extract latest timestep for tabular
             X_tab = X_seq[:, -1, :]
         return self.predict_components(X_seq, X_tab)["hybrid"]
 
@@ -198,17 +200,6 @@ class HybridStackingEnsemble(BaseForecaster):
     ) -> pd.DataFrame:
         """
         Authentic multi-step autoregressive rolling forecast with 95% confidence intervals.
-        Replaces random-walk placeholders with real model inference.
-
-        Args:
-            last_seq_window: (1, lookback, features) scaled window.
-            last_tab_row: (1, features) scaled row.
-            last_actual_price: Most recent unscaled closing price.
-            preprocessor: TimeSeriesPreprocessor instance for unscaling.
-            horizon_days: Number of trading days ahead to forecast.
-
-        Returns:
-            pd.DataFrame: Table with Date, Predicted_Price, Lower_95, Upper_95, Expected_Change_Pct.
         """
         if not self.is_fitted:
             raise RuntimeError("Model must be fitted before running future forecast.")
@@ -237,7 +228,7 @@ class HybridStackingEnsemble(BaseForecaster):
             # 2. Invert to actual dollar price
             pred_price = float(preprocessor.inverse_transform_target(np.array([scaled_pred]))[0])
 
-            # Apply empirical sanity clamp (stock price rarely jumps > 7% in a single day)
+            # Apply empirical sanity clamp (max daily jump 7%)
             max_drift = curr_price * 0.07
             pred_price = np.clip(pred_price, curr_price - max_drift, curr_price + max_drift)
 
@@ -256,9 +247,7 @@ class HybridStackingEnsemble(BaseForecaster):
 
             # 5. Autoregressive roll forward: update buffer
             curr_price = pred_price
-            # Roll sequence window forward by 1 timestep
             new_step_features = curr_tab.copy()
-            # Update target close feature (index 3 in feature matrix corresponds to 'Close')
             new_step_features[0, 3] = scaled_pred
             curr_seq = np.roll(curr_seq, shift=-1, axis=1)
             curr_seq[0, -1, :] = new_step_features[0]
@@ -282,7 +271,6 @@ class HybridStackingEnsemble(BaseForecaster):
         current = datetime.now()
         while len(future_dates) < days:
             current += timedelta(days=1)
-            # Monday = 0, Friday = 4, Saturday = 5, Sunday = 6
             if current.weekday() < 5:
                 future_dates.append(current.strftime("%Y-%m-%d"))
         return future_dates

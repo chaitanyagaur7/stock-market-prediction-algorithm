@@ -6,7 +6,41 @@ and rolling sequence window generator for deep learning and tabular models.
 from typing import List, Optional, Tuple
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+
+class TimeSeriesMinMaxScaler:
+    """Vectorized min-max normalizer implemented in pure NumPy for deterministic cross-platform execution."""
+
+    def __init__(self, feature_range: Tuple[float, float] = (0.0, 1.0)):
+        self.min_val = float(feature_range[0])
+        self.max_val = float(feature_range[1])
+        self.data_min_ = None
+        self.data_max_ = None
+
+    def fit(self, X: np.ndarray) -> "TimeSeriesMinMaxScaler":
+        arr = np.asarray(X, dtype=float)
+        self.data_min_ = np.nanmin(arr, axis=0)
+        self.data_max_ = np.nanmax(arr, axis=0)
+        return self
+
+    def fit_transform(self, X: np.ndarray) -> np.ndarray:
+        return self.fit(X).transform(X)
+
+    def transform(self, X: np.ndarray) -> np.ndarray:
+        arr = np.asarray(X, dtype=float)
+        rng = self.data_max_ - self.data_min_
+        rng = np.where(rng == 0.0, 1.0, rng)
+        norm = (arr - self.data_min_) / rng
+        return norm * (self.max_val - self.min_val) + self.min_val
+
+    def inverse_transform(self, X: np.ndarray) -> np.ndarray:
+        arr = np.asarray(X, dtype=float)
+        rng = self.data_max_ - self.data_min_
+        rng = np.where(rng == 0.0, 1.0, rng)
+        norm = (arr - self.min_val) / (self.max_val - self.min_val)
+        return norm * rng + self.data_min_
+
+
 from src.utils.logger import get_logger
 
 logger = get_logger("Preprocessor")
@@ -26,8 +60,8 @@ class TimeSeriesPreprocessor:
     def __init__(self, lookback_window: int = 30, test_size: float = 0.2):
         self.lookback_window = lookback_window
         self.test_size = test_size
-        self.feature_scaler = MinMaxScaler(feature_range=(0, 1))
-        self.target_scaler = MinMaxScaler(feature_range=(0, 1))
+        self.feature_scaler = TimeSeriesMinMaxScaler(feature_range=(0.0, 1.0))
+        self.target_scaler = TimeSeriesMinMaxScaler(feature_range=(0.0, 1.0))
         self.fitted = False
         self.feature_names: List[str] = []
 
@@ -39,16 +73,6 @@ class TimeSeriesPreprocessor:
     ]:
         """
         Split and transform data into aligned tabular and 3D sequence arrays.
-
-        Returns:
-            X_train_seq: 3D array (N_train, lookback, features) for LSTM.
-            X_test_seq:  3D array (N_test, lookback, features) for LSTM.
-            X_train_tab: 2D array (N_train, features) for SVR / Linear Regression.
-            X_test_tab:  2D array (N_test, features) for SVR / Linear Regression.
-            y_train:     1D array scaled target.
-            y_test:      1D array scaled target.
-            train_dates: DatetimeIndex corresponding to train targets.
-            test_dates:  DatetimeIndex corresponding to test targets.
         """
         available_features = [col for col in self.FEATURE_COLUMNS if col in df.columns]
         if not available_features:
@@ -85,10 +109,9 @@ class TimeSeriesPreprocessor:
         X_train_seq, y_train, train_idx = self._create_sequences(
             scaled_train_feats, scaled_train_target, self.lookback_window
         )
-        # For tabular models (SVR/Linear), we use the most recent timestep feature vector of the window
         X_train_tab = scaled_train_feats[self.lookback_window:]
 
-        # For test set, prepend the last `lookback_window` rows from train so test starts cleanly at split_idx
+        # For test set, prepend the last `lookback_window` rows from train
         combined_test_feats = np.vstack([
             scaled_train_feats[-self.lookback_window:],
             scaled_test_feats
@@ -143,10 +166,6 @@ class TimeSeriesPreprocessor:
     def transform_latest_window(self, df: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
         """
         Transform the most recent `lookback_window` records for multi-step future forecasting.
-
-        Returns:
-            seq_window: (1, lookback_window, num_features)
-            tab_latest: (1, num_features)
         """
         if not self.fitted:
             raise RuntimeError("Preprocessor has not been fitted.")
