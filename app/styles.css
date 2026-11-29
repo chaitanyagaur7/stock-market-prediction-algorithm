@@ -1,10 +1,23 @@
 /* Custom Executive Dashboard Styling */
 
-/* Page container width and padding */
-.block-container {
-    padding-top: 1.5rem !important;
-    padding-bottom: 2.5rem !important;
-    max-width: 95% !important;
+/* Full Width Screen Stretch */
+.main,
+.block-container,
+[data-testid="stMainBlockContainer"],
+[data-testid="stAppViewBlockContainer"],
+[data-testid="stMain"],
+section.main > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 2rem !important;
+}
+
+[data-testid="stAppViewContainer"] {
+    max-width: 100% !important;
+    width: 100% !important;
 }
 
 /* Top Professional Navigation Bar */

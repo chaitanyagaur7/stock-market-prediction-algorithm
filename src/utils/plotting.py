@@ -88,14 +88,15 @@ class FinancialPlotter:
             height=580,
             xaxis_rangeslider_visible=False,
             hovermode="x unified",
-            margin=dict(l=45, r=40, t=65, b=35),
+            margin=dict(l=45, r=40, t=40, b=65),
             legend=dict(
                 orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1.0,
+                yanchor="top",
+                y=-0.12,
+                xanchor="center",
+                x=0.5,
                 bgcolor="rgba(0,0,0,0)",
+                font=dict(size=11, color="#CBD5E1"),
             ),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
@@ -172,7 +173,16 @@ class FinancialPlotter:
             height=700,
             xaxis_rangeslider_visible=False,
             hovermode="x unified",
-            margin=dict(l=45, r=40, t=55, b=35),
+            margin=dict(l=45, r=40, t=45, b=60),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.08,
+                xanchor="center",
+                x=0.5,
+                bgcolor="rgba(0,0,0,0)",
+                font=dict(size=11, color="#CBD5E1"),
+            ),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
@@ -197,7 +207,7 @@ class FinancialPlotter:
             go.Scatter(
                 x=dates,
                 y=actual,
-                name="Actual Ground Truth",
+                name="Actual Price",
                 line=dict(color="#F8FAFC", width=2.5),
             )
         )
@@ -208,7 +218,7 @@ class FinancialPlotter:
                 go.Scatter(
                     x=dates,
                     y=preds["hybrid"],
-                    name="Hybrid Ensemble (Proposed)",
+                    name="Hybrid Ensemble",
                     line=dict(color="#0284C7", width=2.5),
                 )
             )
@@ -219,7 +229,7 @@ class FinancialPlotter:
                 go.Scatter(
                     x=dates,
                     y=preds["lstm"],
-                    name="LSTM Recurrent Base",
+                    name="Deep LSTM",
                     line=dict(color="#059669", width=1.5, dash="dash"),
                 )
             )
@@ -228,7 +238,7 @@ class FinancialPlotter:
                 go.Scatter(
                     x=dates,
                     y=preds["svr"],
-                    name="SVR (RBF Kernel) Base",
+                    name="SVR (RBF)",
                     line=dict(color="#7C3AED", width=1.5, dash="dot"),
                 )
             )
@@ -237,7 +247,7 @@ class FinancialPlotter:
                 go.Scatter(
                     x=dates,
                     y=preds["linear"],
-                    name="Ridge Linear Base",
+                    name="Ridge Linear",
                     line=dict(color="#D97706", width=1.5, dash="dashdot"),
                 )
             )
@@ -251,19 +261,20 @@ class FinancialPlotter:
                 font=dict(size=14, color="#94A3B8"),
             ),
             template=cls.TEMPLATE,
-            height=500,
+            height=520,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Price ($)",
             legend=dict(
                 orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1.0,
+                yanchor="top",
+                y=-0.16,
+                xanchor="center",
+                x=0.5,
                 bgcolor="rgba(0,0,0,0)",
+                font=dict(size=11, color="#CBD5E1"),
             ),
-            margin=dict(l=45, r=40, t=65, b=40),
+            margin=dict(l=45, r=40, t=40, b=75),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
@@ -289,7 +300,7 @@ class FinancialPlotter:
             go.Scatter(
                 x=recent_dates,
                 y=recent_prices,
-                name="Recent Close Price",
+                name="Recent Close",
                 line=dict(color="#CBD5E1", width=2),
             )
         )
@@ -326,7 +337,7 @@ class FinancialPlotter:
             go.Scatter(
                 x=stitch_dates,
                 y=stitch_prices,
-                name="Hybrid Model Forecast",
+                name="Hybrid Forecast",
                 mode="lines+markers",
                 line=dict(color="#10B981", width=2.5, dash="dash"),
                 marker=dict(size=6, color="#047857"),
@@ -342,19 +353,20 @@ class FinancialPlotter:
                 font=dict(size=14, color="#94A3B8"),
             ),
             template=cls.TEMPLATE,
-            height=460,
+            height=480,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Price ($)",
             legend=dict(
                 orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1.0,
+                yanchor="top",
+                y=-0.16,
+                xanchor="center",
+                x=0.5,
                 bgcolor="rgba(0,0,0,0)",
+                font=dict(size=11, color="#CBD5E1"),
             ),
-            margin=dict(l=45, r=40, t=65, b=40),
+            margin=dict(l=45, r=40, t=40, b=70),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )
@@ -371,7 +383,7 @@ class FinancialPlotter:
             go.Scatter(
                 x=backtest_df.index,
                 y=backtest_df["Strategy_Equity"],
-                name="Hybrid ML Quantitative Strategy",
+                name="Hybrid ML Strategy",
                 line=dict(color="#0284C7", width=2.5),
             )
         )
@@ -394,19 +406,20 @@ class FinancialPlotter:
                 font=dict(size=14, color="#94A3B8"),
             ),
             template=cls.TEMPLATE,
-            height=450,
+            height=480,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Portfolio Value ($)",
             legend=dict(
                 orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1.0,
+                yanchor="top",
+                y=-0.16,
+                xanchor="center",
+                x=0.5,
                 bgcolor="rgba(0,0,0,0)",
+                font=dict(size=11, color="#CBD5E1"),
             ),
-            margin=dict(l=45, r=40, t=65, b=40),
+            margin=dict(l=45, r=40, t=40, b=70),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )

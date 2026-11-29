@@ -26,12 +26,15 @@ from src.utils.plotting import FinancialPlotter
 from src.config import SystemConfig
 
 
-# Page layout and initial configuration
-st.set_page_config(
-    page_title="Hybrid Stock Forecaster",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+# Page layout and initial configuration (guarded if already invoked by root script)
+try:
+    st.set_page_config(
+        page_title="Hybrid Stock Forecaster",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+except Exception:
+    pass
 
 # Load custom CSS
 css_path = Path(__file__).resolve().parent / "styles.css"
