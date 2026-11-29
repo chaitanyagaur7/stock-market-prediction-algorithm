@@ -1,5 +1,76 @@
 /* Custom Executive Dashboard Styling */
 
+/* Top Professional Navigation Bar */
+.top-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 0.9rem 1.4rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-brand-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-app-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    letter-spacing: -0.01em;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.navbar-app-subtitle {
+    font-size: 0.82rem;
+    color: #94A3B8;
+    margin-top: 0.25rem;
+    line-height: 1.35;
+}
+
+.navbar-meta-group {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.navbar-author-card {
+    text-align: right;
+}
+
+.navbar-author-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+    font-weight: 600;
+    margin-bottom: 0.1rem;
+}
+
+.navbar-author-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #E2E8F0;
+}
+
+.navbar-tag {
+    background: #1E293B;
+    border: 1px solid #334155;
+    color: #38BDF8;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
 .main-title {
     font-size: 2.2rem;
     font-weight: 800;

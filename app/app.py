@@ -112,6 +112,26 @@ def train_hybrid_pipeline(
 
 
 def main():
+    # Top Application Navigation Bar
+    st.markdown(
+        """
+        <div class="top-navbar">
+            <div class="navbar-brand-group">
+                <div class="navbar-app-title">Hybrid Stock Market Prediction Framework</div>
+                <div class="navbar-app-subtitle">Empirical Time-Series Architecture Synthesizing Peer-Reviewed Research Papers (Zhang 2003 &bull; Patel 2015 &bull; Wolpert 1992 &bull; Fischer &amp; Krauss 2018)</div>
+            </div>
+            <div class="navbar-meta-group">
+                <div class="navbar-author-card">
+                    <div class="navbar-author-label">App Created By</div>
+                    <div class="navbar-author-name">Chaitanya Gaur</div>
+                </div>
+                <div class="navbar-tag">Research Framework</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # Header Banner
     st.markdown('<div class="main-title">Hybrid Stock Price Forecaster</div>', unsafe_allow_html=True)
     st.markdown(
