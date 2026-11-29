@@ -1,16 +1,23 @@
 /* Custom Executive Dashboard Styling */
 
+/* Page container width and padding */
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 2.5rem !important;
+    max-width: 95% !important;
+}
+
 /* Top Professional Navigation Bar */
 .top-navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #0F172A;
-    border: 1px solid #1E293B;
-    border-radius: 8px;
-    padding: 0.9rem 1.4rem;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .navbar-brand-group {
@@ -19,7 +26,7 @@
 }
 
 .navbar-app-title {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 700;
     color: #F8FAFC;
     letter-spacing: -0.01em;
@@ -54,7 +61,7 @@
 }
 
 .navbar-author-name {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: #E2E8F0;
 }
@@ -63,66 +70,111 @@
     background: #1E293B;
     border: 1px solid #334155;
     color: #38BDF8;
-    padding: 0.3rem 0.7rem;
+    padding: 0.35rem 0.75rem;
     border-radius: 6px;
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
     white-space: nowrap;
 }
 
 .main-title {
-    font-size: 2.2rem;
+    font-size: 2.1rem;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--text-color, #F8FAFC);
     letter-spacing: -0.02em;
     margin-bottom: 0.2rem;
 }
 
 .subtitle {
-    font-size: 1.05rem;
-    color: #64748B;
-    margin-bottom: 1.5rem;
+    font-size: 0.98rem;
+    color: #94A3B8;
+    margin-bottom: 1.25rem;
 }
 
-.metric-badge {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+/* Metric card styling to prevent clipping or text truncation */
+[data-testid="stMetric"] {
+    background: rgba(30, 41, 59, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 8px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    min-width: 0;
 }
 
-.metric-title {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    color: #64748B;
-    font-weight: 600;
-    margin-bottom: 0.2rem;
+[data-testid="stMetricValue"] {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.25 !important;
 }
 
-.metric-val {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #0F172A;
+[data-testid="stMetricLabel"] {
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    color: #94A3B8 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
+[data-testid="stMetricDelta"] {
+    font-size: 0.8rem !important;
+}
+
+/* Card Depth for Vertical Containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 10px !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: rgba(15, 23, 42, 0.4) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    margin-bottom: 0.75rem;
+}
+
+/* Dark mode compatible research cards & citations */
 .research-card {
-    background: #F1F5F9;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(51, 65, 85, 0.8);
     border-left: 4px solid #0284C7;
     padding: 1rem 1.25rem;
-    border-radius: 0 8px 8px 0;
+    border-radius: 4px 8px 8px 4px;
     margin: 1rem 0;
+    color: #E2E8F0;
+    line-height: 1.5;
 }
 
 .citation-box {
-    background: #FAFAFA;
-    border: 1px solid #E5E7EB;
-    border-radius: 6px;
-    padding: 0.8rem;
-    margin: 0.6rem 0;
+    background: rgba(30, 41, 59, 0.4);
+    border: 1px solid rgba(51, 65, 85, 0.7);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.65rem 0;
     font-size: 0.9rem;
-    color: #374151;
+    color: #CBD5E1;
+}
+
+.citation-box strong {
+    color: #F8FAFC;
+}
+
+.citation-box a {
+    color: #38BDF8 !important;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.citation-box a:hover {
+    text-decoration: underline;
+}
+
+/* Dataframe & Table Polish */
+[data-testid="stDataFrame"] {
+    border-radius: 8px;
+    overflow: hidden;
 }
 
 .footer-text {
@@ -131,5 +183,5 @@
     font-size: 0.85rem;
     margin-top: 3rem;
     padding-top: 1rem;
-    border-top: 1px solid #E2E8F0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }

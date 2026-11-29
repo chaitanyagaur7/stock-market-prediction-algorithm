@@ -21,9 +21,8 @@ class FinancialPlotter:
             rows=2,
             cols=1,
             shared_xaxes=True,
-            vertical_spacing=0.08,
+            vertical_spacing=0.07,
             row_heights=[0.75, 0.25],
-            subplot_titles=(f"{ticker} Price Action & Moving Averages", "Trading Volume"),
         )
 
         # Candlestick
@@ -78,15 +77,31 @@ class FinancialPlotter:
         )
 
         fig.update_layout(
+            title=dict(
+                text=f"{ticker} Price Action & Moving Averages",
+                x=0.01,
+                y=0.98,
+                xanchor="left",
+                font=dict(size=14, color="#94A3B8"),
+            ),
             template=cls.TEMPLATE,
             height=580,
             xaxis_rangeslider_visible=False,
             hovermode="x unified",
-            margin=dict(l=40, r=40, t=40, b=30),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            margin=dict(l=45, r=40, t=65, b=35),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1.0,
+                bgcolor="rgba(0,0,0,0)",
+            ),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         fig.update_yaxes(title_text="Price ($)", row=1, col=1)
-        fig.update_yaxes(title_text="Volume", row=2, col=1)
+        fig.update_yaxes(title_text="Volume (Shares)", row=2, col=1)
         return fig
 
     @classmethod
@@ -157,7 +172,9 @@ class FinancialPlotter:
             height=700,
             xaxis_rangeslider_visible=False,
             hovermode="x unified",
-            margin=dict(l=40, r=40, t=40, b=30),
+            margin=dict(l=45, r=40, t=55, b=35),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         fig.update_yaxes(title_text="Price ($)", row=1, col=1)
         fig.update_yaxes(title_text="RSI", range=[0, 100], row=2, col=1)
@@ -181,7 +198,7 @@ class FinancialPlotter:
                 x=dates,
                 y=actual,
                 name="Actual Ground Truth",
-                line=dict(color="#111827", width=2.5),
+                line=dict(color="#F8FAFC", width=2.5),
             )
         )
 
@@ -226,14 +243,29 @@ class FinancialPlotter:
             )
 
         fig.update_layout(
-            title=f"{ticker} Out-of-Sample Predictions vs. Ground Truth",
+            title=dict(
+                text=f"{ticker} Out-of-Sample Predictions vs. Ground Truth",
+                x=0.01,
+                y=0.98,
+                xanchor="left",
+                font=dict(size=14, color="#94A3B8"),
+            ),
             template=cls.TEMPLATE,
             height=500,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Price ($)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            margin=dict(l=40, r=40, t=50, b=40),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1.0,
+                bgcolor="rgba(0,0,0,0)",
+            ),
+            margin=dict(l=45, r=40, t=65, b=40),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         return fig
 
@@ -258,7 +290,7 @@ class FinancialPlotter:
                 x=recent_dates,
                 y=recent_prices,
                 name="Recent Close Price",
-                line=dict(color="#374151", width=2),
+                line=dict(color="#CBD5E1", width=2),
             )
         )
 
@@ -302,14 +334,29 @@ class FinancialPlotter:
         )
 
         fig.update_layout(
-            title=f"{ticker} Multi-Step Autoregressive Rolling Forecast (Next {len(forecast_df)} Days)",
+            title=dict(
+                text=f"{ticker} Multi-Step Autoregressive Rolling Forecast (Next {len(forecast_df)} Days)",
+                x=0.01,
+                y=0.98,
+                xanchor="left",
+                font=dict(size=14, color="#94A3B8"),
+            ),
             template=cls.TEMPLATE,
             height=460,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Price ($)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            margin=dict(l=40, r=40, t=50, b=40),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1.0,
+                bgcolor="rgba(0,0,0,0)",
+            ),
+            margin=dict(l=45, r=40, t=65, b=40),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         return fig
 
@@ -339,13 +386,28 @@ class FinancialPlotter:
         )
 
         fig.update_layout(
-            title=f"Walk-Forward Backtest Equity Growth: {ticker} ($10k Initial Capital)",
+            title=dict(
+                text=f"Walk-Forward Backtest Equity Growth: {ticker} ($10k Capital)",
+                x=0.01,
+                y=0.98,
+                xanchor="left",
+                font=dict(size=14, color="#94A3B8"),
+            ),
             template=cls.TEMPLATE,
             height=450,
             hovermode="x unified",
             xaxis_title="Date",
             yaxis_title="Portfolio Value ($)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            margin=dict(l=40, r=40, t=50, b=40),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=1.02,
+                xanchor="right",
+                x=1.0,
+                bgcolor="rgba(0,0,0,0)",
+            ),
+            margin=dict(l=45, r=40, t=65, b=40),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
         )
         return fig

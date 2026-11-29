@@ -83,12 +83,25 @@ class MarketDataFetcher:
         try:
             ticker = yf.Ticker(symbol)
             info = ticker.info or {}
+            market_cap_raw = info.get("marketCap")
+            if market_cap_raw:
+                if market_cap_raw >= 1e12:
+                    mcap_str = f"${market_cap_raw / 1e12:.2f}T"
+                elif market_cap_raw >= 1e9:
+                    mcap_str = f"${market_cap_raw / 1e9:.2f}B"
+                elif market_cap_raw >= 1e6:
+                    mcap_str = f"${market_cap_raw / 1e6:.2f}M"
+                else:
+                    mcap_str = f"${market_cap_raw:,.0f}"
+            else:
+                mcap_str = "N/A"
+
             return {
                 "name": info.get("shortName") or info.get("longName") or symbol,
                 "sector": info.get("sector", "N/A"),
                 "industry": info.get("industry", "N/A"),
                 "currency": info.get("currency", "USD"),
-                "market_cap": f"{info.get('marketCap', 0):,}" if info.get("marketCap") else "N/A",
+                "market_cap": mcap_str,
                 "summary": info.get("longBusinessSummary", "No company summary available.")
             }
         except Exception as e:

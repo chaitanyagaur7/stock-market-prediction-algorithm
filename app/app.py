@@ -173,7 +173,7 @@ def main():
             st.info("Please verify the ticker symbol (e.g., 'AAPL', 'MSFT', '^GSPC') and network connection.")
             return
 
-    # Top KPI Metrics Row
+    # Top KPI Metrics Row (Card Container)
     last_close = raw_df["Close"].iloc[-1]
     prev_close = raw_df["Close"].iloc[-2] if len(raw_df) > 1 else last_close
     day_diff = last_close - prev_close
@@ -182,7 +182,7 @@ def main():
     kpi1, kpi2, kpi3, kpi4, kpi5 = st.columns(5)
     with kpi1:
         st.metric(
-            label=f"{company_info['name']} ({ticker_input})",
+            label=f"{ticker_input} Latest Close",
             value=f"${last_close:.2f}",
             delta=f"{day_diff:+.2f} ({day_pct:+.2f}%)",
         )
@@ -191,7 +191,7 @@ def main():
     with kpi3:
         high_52 = raw_df["High"].max()
         low_52 = raw_df["Low"].min()
-        st.metric(label="52-Wk Range", value=f"${low_52:.1f} - ${high_52:.1f}")
+        st.metric(label="52-Wk Range", value=f"${low_52:.0f} - ${high_52:.0f}")
     with kpi4:
         st.metric(label="Market Cap", value=company_info.get("market_cap", "N/A"))
     with kpi5:
@@ -209,13 +209,15 @@ def main():
 
     # Tab 1: Market & Technical Analysis
     with tab_overview:
-        st.markdown("#### Interactive Candlestick & Moving Averages")
-        candlestick_fig = FinancialPlotter.plot_candlestick(features_df, ticker_input)
-        st.plotly_chart(candlestick_fig, use_container_width=True)
+        with st.container(border=True):
+            st.markdown("#### Interactive Candlestick & Moving Averages")
+            candlestick_fig = FinancialPlotter.plot_candlestick(features_df, ticker_input)
+            st.plotly_chart(candlestick_fig, use_container_width=True)
 
-        st.markdown("#### Multi-Indicator Diagnostic Panel")
-        tech_fig = FinancialPlotter.plot_technical_panels(features_df)
-        st.plotly_chart(tech_fig, use_container_width=True)
+        with st.container(border=True):
+            st.markdown("#### Multi-Indicator Diagnostic Panel")
+            tech_fig = FinancialPlotter.plot_technical_panels(features_df)
+            st.plotly_chart(tech_fig, use_container_width=True)
 
         # Technical Summary Callouts
         last_rsi = features_df["RSI"].iloc[-1]
@@ -224,16 +226,19 @@ def main():
 
         c1, c2, c3 = st.columns(3)
         with c1:
-            rsi_status = "Oversold (Reversal Potential)" if last_rsi < 30 else ("Overbought" if last_rsi > 70 else "Neutral Momentum")
-            st.info(f"**RSI (14)**: {last_rsi:.2f} — *{rsi_status}*")
+            with st.container(border=True):
+                rsi_status = "Oversold (Reversal Potential)" if last_rsi < 30 else ("Overbought" if last_rsi > 70 else "Neutral Momentum")
+                st.markdown(f"**RSI (14)**: `{last_rsi:.2f}` — *{rsi_status}*")
         with c2:
-            macd_status = "Bullish Crossover (MACD > Signal)" if last_macd > last_signal else "Bearish Momentum (MACD < Signal)"
-            st.info(f"**MACD Spread**: {(last_macd - last_signal):+.3f} — *{macd_status}*")
+            with st.container(border=True):
+                macd_status = "Bullish Crossover" if last_macd > last_signal else "Bearish Momentum"
+                st.markdown(f"**MACD Spread**: `{(last_macd - last_signal):+.3f}` — *{macd_status}*")
         with c3:
-            ema20 = features_df["EMA20"].iloc[-1]
-            ema50 = features_df["EMA50"].iloc[-1]
-            trend = "Uptrend (EMA20 > EMA50)" if ema20 > ema50 else "Downtrend (EMA20 < EMA50)"
-            st.info(f"**Trend Regime**: *{trend}*")
+            with st.container(border=True):
+                ema20 = features_df["EMA20"].iloc[-1]
+                ema50 = features_df["EMA50"].iloc[-1]
+                trend = "Uptrend (EMA20 > EMA50)" if ema20 > ema50 else "Downtrend (EMA20 < EMA50)"
+                st.markdown(f"**Trend Regime**: *{trend}*")
 
     # Tab 2: Hybrid Model Forecasting & Components
     with tab_forecast:
@@ -270,237 +275,245 @@ def main():
                 st.error(f"Error training hybrid models: {ex}")
                 return
 
-        # Out-of-Sample Predictions Plot
-        st.markdown("#### Out-of-Sample Forecast vs. Ground Truth")
-        comp_fig = FinancialPlotter.plot_model_comparison(
-            test_dates, actual_prices, preds_unscaled, ticker_input
-        )
-        st.plotly_chart(comp_fig, use_container_width=True)
+        # Out-of-Sample Predictions Plot in Card Container
+        with st.container(border=True):
+            st.markdown("#### Out-of-Sample Forecast vs. Ground Truth")
+            comp_fig = FinancialPlotter.plot_model_comparison(
+                test_dates, actual_prices, preds_unscaled, ticker_input
+            )
+            st.plotly_chart(comp_fig, use_container_width=True)
 
-        # Comparative Performance Table
-        st.markdown("#### Model Evaluation Metrics on Out-of-Sample Test Set")
-        metrics_df = pd.DataFrame(
-            [
-                {
-                    "Model": "Hybrid Ensemble (Proposed)",
-                    "RMSE ($)": f"{metrics_table['hybrid']['rmse']:.2f}",
-                    "MAE ($)": f"{metrics_table['hybrid']['mae']:.2f}",
-                    "MAPE (%)": f"{metrics_table['hybrid']['mape']:.2f}%",
-                    "R² Score": f"{metrics_table['hybrid']['r2']:.4f}",
-                    "Directional Hit Ratio (%)": f"{metrics_table['hybrid']['hit_ratio_pct']:.1f}%",
-                },
-                {
-                    "Model": "Deep LSTM (Recurrent)",
-                    "RMSE ($)": f"{metrics_table['lstm']['rmse']:.2f}",
-                    "MAE ($)": f"{metrics_table['lstm']['mae']:.2f}",
-                    "MAPE (%)": f"{metrics_table['lstm']['mape']:.2f}%",
-                    "R² Score": f"{metrics_table['lstm']['r2']:.4f}",
-                    "Directional Hit Ratio (%)": f"{metrics_table['lstm']['hit_ratio_pct']:.1f}%",
-                },
-                {
-                    "Model": "Support Vector Regression (SVR)",
-                    "RMSE ($)": f"{metrics_table['svr']['rmse']:.2f}",
-                    "MAE ($)": f"{metrics_table['svr']['mae']:.2f}",
-                    "MAPE (%)": f"{metrics_table['svr']['mape']:.2f}%",
-                    "R² Score": f"{metrics_table['svr']['r2']:.4f}",
-                    "Directional Hit Ratio (%)": f"{metrics_table['svr']['hit_ratio_pct']:.1f}%",
-                },
-                {
-                    "Model": "Ridge Linear Baseline",
-                    "RMSE ($)": f"{metrics_table['linear']['rmse']:.2f}",
-                    "MAE ($)": f"{metrics_table['linear']['mae']:.2f}",
-                    "MAPE (%)": f"{metrics_table['linear']['mape']:.2f}%",
-                    "R² Score": f"{metrics_table['linear']['r2']:.4f}",
-                    "Directional Hit Ratio (%)": f"{metrics_table['linear']['hit_ratio_pct']:.1f}%",
-                },
-            ]
-        )
-        st.dataframe(metrics_df, use_container_width=True, hide_index=True)
+        # Comparative Performance Table in Card Container
+        with st.container(border=True):
+            st.markdown("#### Model Evaluation Metrics on Out-of-Sample Test Set")
+            metrics_df = pd.DataFrame(
+                [
+                    {
+                        "Model": "Hybrid Ensemble (Proposed)",
+                        "RMSE ($)": f"{metrics_table['hybrid']['rmse']:.2f}",
+                        "MAE ($)": f"{metrics_table['hybrid']['mae']:.2f}",
+                        "MAPE (%)": f"{metrics_table['hybrid']['mape']:.2f}%",
+                        "R² Score": f"{metrics_table['hybrid']['r2']:.4f}",
+                        "Directional Hit Ratio (%)": f"{metrics_table['hybrid']['hit_ratio_pct']:.1f}%",
+                    },
+                    {
+                        "Model": "Deep LSTM (Recurrent)",
+                        "RMSE ($)": f"{metrics_table['lstm']['rmse']:.2f}",
+                        "MAE ($)": f"{metrics_table['lstm']['mae']:.2f}",
+                        "MAPE (%)": f"{metrics_table['lstm']['mape']:.2f}%",
+                        "R² Score": f"{metrics_table['lstm']['r2']:.4f}",
+                        "Directional Hit Ratio (%)": f"{metrics_table['lstm']['hit_ratio_pct']:.1f}%",
+                    },
+                    {
+                        "Model": "Support Vector Regression (SVR)",
+                        "RMSE ($)": f"{metrics_table['svr']['rmse']:.2f}",
+                        "MAE ($)": f"{metrics_table['svr']['mae']:.2f}",
+                        "MAPE (%)": f"{metrics_table['svr']['mape']:.2f}%",
+                        "R² Score": f"{metrics_table['svr']['r2']:.4f}",
+                        "Directional Hit Ratio (%)": f"{metrics_table['svr']['hit_ratio_pct']:.1f}%",
+                    },
+                    {
+                        "Model": "Ridge Linear Baseline",
+                        "RMSE ($)": f"{metrics_table['linear']['rmse']:.2f}",
+                        "MAE ($)": f"{metrics_table['linear']['mae']:.2f}",
+                        "MAPE (%)": f"{metrics_table['linear']['mape']:.2f}%",
+                        "R² Score": f"{metrics_table['linear']['r2']:.4f}",
+                        "Directional Hit Ratio (%)": f"{metrics_table['linear']['hit_ratio_pct']:.1f}%",
+                    },
+                ]
+            )
+            st.dataframe(metrics_df, use_container_width=True, hide_index=True)
 
-        # Learned Ensemble Weights Display
-        st.markdown("#### Learned Stacking Meta-Learner Weights")
-        w_cols = st.columns(4)
-        with w_cols[0]:
-            st.metric("LSTM Weight (w_lstm)", f"{ensemble.weights.get('lstm', 0.0):.3f}")
-        with w_cols[1]:
-            st.metric("SVR Weight (w_svr)", f"{ensemble.weights.get('svr', 0.0):.3f}")
-        with w_cols[2]:
-            st.metric("Ridge Weight (w_linear)", f"{ensemble.weights.get('linear', 0.0):.3f}")
-        with w_cols[3]:
-            st.metric("Meta Intercept", f"{ensemble.weights.get('intercept', 0.0):.3f}")
+        # Learned Ensemble Weights Display in Card Container
+        with st.container(border=True):
+            st.markdown("#### Learned Stacking Meta-Learner Weights")
+            w_cols = st.columns(4)
+            with w_cols[0]:
+                st.metric("LSTM Weight (w_lstm)", f"{ensemble.weights.get('lstm', 0.0):.3f}")
+            with w_cols[1]:
+                st.metric("SVR Weight (w_svr)", f"{ensemble.weights.get('svr', 0.0):.3f}")
+            with w_cols[2]:
+                st.metric("Ridge Weight (w_linear)", f"{ensemble.weights.get('linear', 0.0):.3f}")
+            with w_cols[3]:
+                st.metric("Meta Intercept", f"{ensemble.weights.get('intercept', 0.0):.3f}")
 
-        # Multi-Step Autoregressive Rolling Forecast
-        st.markdown("---")
-        st.markdown("#### Multi-Step Autoregressive Rolling Forecast")
-        st.caption("Forecast uses recursive feature rolling and empirical 95% confidence bounds.")
+        # Multi-Step Autoregressive Rolling Forecast in Card Container
+        with st.container(border=True):
+            st.markdown("#### Multi-Step Autoregressive Rolling Forecast")
+            st.caption("Forecast uses recursive feature rolling and empirical 95% confidence bounds.")
 
-        horizon = st.radio("Forecast Horizon", options=[5, 10], horizontal=True)
-        latest_seq, latest_tab = preprocessor.transform_latest_window(features_df)
-        forecast_df = ensemble.forecast_future(
-            latest_seq, latest_tab, last_close, preprocessor, horizon_days=horizon
-        )
+            horizon = st.radio("Forecast Horizon", options=[5, 10], horizontal=True)
+            latest_seq, latest_tab = preprocessor.transform_latest_window(features_df)
+            forecast_df = ensemble.forecast_future(
+                latest_seq, latest_tab, last_close, preprocessor, horizon_days=horizon
+            )
 
-        fc_fig = FinancialPlotter.plot_forecast_with_intervals(
-            test_dates, actual_prices, forecast_df, ticker_input
-        )
-        st.plotly_chart(fc_fig, use_container_width=True)
+            fc_fig = FinancialPlotter.plot_forecast_with_intervals(
+                test_dates, actual_prices, forecast_df, ticker_input
+            )
+            st.plotly_chart(fc_fig, use_container_width=True)
 
-        st.markdown(f"**Predicted Trading Targets for the Next {horizon} Business Days:**")
-        display_fc_df = forecast_df.copy()
-        display_fc_df["Predicted_Price"] = display_fc_df["Predicted_Price"].apply(lambda x: f"${x:.2f}")
-        display_fc_df["Lower_95"] = display_fc_df["Lower_95"].apply(lambda x: f"${x:.2f}")
-        display_fc_df["Upper_95"] = display_fc_df["Upper_95"].apply(lambda x: f"${x:.2f}")
-        display_fc_df["Day_Change_Pct"] = display_fc_df["Day_Change_Pct"].apply(lambda x: f"{x:+.2f}%")
-        st.table(display_fc_df)
+            st.markdown(f"**Predicted Trading Targets for the Next {horizon} Business Days:**")
+            display_fc_df = forecast_df.copy()
+            display_fc_df["Predicted_Price"] = display_fc_df["Predicted_Price"].apply(lambda x: f"${x:.2f}")
+            display_fc_df["Lower_95"] = display_fc_df["Lower_95"].apply(lambda x: f"${x:.2f}")
+            display_fc_df["Upper_95"] = display_fc_df["Upper_95"].apply(lambda x: f"${x:.2f}")
+            display_fc_df["Day_Change_Pct"] = display_fc_df["Day_Change_Pct"].apply(lambda x: f"{x:+.2f}%")
+            st.dataframe(display_fc_df, use_container_width=True, hide_index=True)
 
     # Tab 3: Quantitative Backtest
     with tab_backtest:
-        st.markdown("#### Quantitative Strategy Backtest Engine")
-        st.markdown(
-            "Simulates a trading strategy driven by out-of-sample hybrid predictions. "
-            "When the model forecasts expected returns exceeding the threshold, capital is committed (Long); "
-            "otherwise capital is preserved in Cash. Incorporates 10 bps transaction costs per position switch."
-        )
-
-        engine = BacktestEngine(
-            initial_capital=10000.0, commission_bps=10, trading_threshold=0.001
-        )
-        hybrid_preds = preds_unscaled["hybrid"]
-        backtest_df, bt_summary = engine.run_backtest(
-            test_dates, actual_prices, hybrid_preds
-        )
-
-        b1, b2, b3, b4 = st.columns(4)
-        with b1:
-            st.metric(
-                "Strategy Total Return",
-                f"{bt_summary['strategy_return_pct']:+.2f}%",
-                delta=f"Alpha: {bt_summary['alpha_pct']:+.2f}%",
-            )
-        with b2:
-            st.metric(
-                "Benchmark Buy & Hold",
-                f"{bt_summary['benchmark_return_pct']:+.2f}%",
-            )
-        with b3:
-            st.metric(
-                "Annualized Sharpe Ratio",
-                f"{bt_summary['strategy_sharpe']:.2f}",
-                delta=f"vs Bench: {bt_summary['benchmark_sharpe']:.2f}",
-            )
-        with b4:
-            st.metric(
-                "Maximum Drawdown (MDD)",
-                f"{bt_summary['strategy_mdd_pct']:.2f}%",
-                delta=f"Bench MDD: {bt_summary['benchmark_mdd_pct']:.2f}%",
-                delta_color="inverse",
+        with st.container(border=True):
+            st.markdown("#### Quantitative Strategy Backtest Engine")
+            st.markdown(
+                "Simulates a trading strategy driven by out-of-sample hybrid predictions. "
+                "When the model forecasts expected returns exceeding the threshold, capital is committed (Long); "
+                "otherwise capital is preserved in Cash. Incorporates 10 bps transaction costs per position switch."
             )
 
-        # Backtest Equity Curve
-        equity_fig = FinancialPlotter.plot_backtest_equity_curve(backtest_df, ticker_input)
-        st.plotly_chart(equity_fig, use_container_width=True)
+            engine = BacktestEngine(
+                initial_capital=10000.0, commission_bps=10, trading_threshold=0.001
+            )
+            hybrid_preds = preds_unscaled["hybrid"]
+            backtest_df, bt_summary = engine.run_backtest(
+                test_dates, actual_prices, hybrid_preds
+            )
 
-        st.markdown("#### Position Signal Breakdown")
-        pos_counts = backtest_df["Signal"].value_counts()
-        long_days = int(pos_counts.get(1.0, 0))
-        cash_days = int(pos_counts.get(0.0, 0))
-        st.write(
-            f"**Long Market Exposure**: {long_days} days ({(long_days / len(backtest_df))*100:.1f}%) | "
-            f"**Cash Preservation**: {cash_days} days ({(cash_days / len(backtest_df))*100:.1f}%) | "
-            f"**Total Rebalance Trades**: {bt_summary['total_trades']}"
-        )
+            b1, b2, b3, b4 = st.columns(4)
+            with b1:
+                st.metric(
+                    "Strategy Total Return",
+                    f"{bt_summary['strategy_return_pct']:+.2f}%",
+                    delta=f"Alpha: {bt_summary['alpha_pct']:+.2f}%",
+                )
+            with b2:
+                st.metric(
+                    "Benchmark Buy & Hold",
+                    f"{bt_summary['benchmark_return_pct']:+.2f}%",
+                )
+            with b3:
+                st.metric(
+                    "Annualized Sharpe Ratio",
+                    f"{bt_summary['strategy_sharpe']:.2f}",
+                    delta=f"vs Bench: {bt_summary['benchmark_sharpe']:.2f}",
+                )
+            with b4:
+                st.metric(
+                    "Maximum Drawdown (MDD)",
+                    f"{bt_summary['strategy_mdd_pct']:.2f}%",
+                    delta=f"Bench MDD: {bt_summary['benchmark_mdd_pct']:.2f}%",
+                    delta_color="inverse",
+                )
+
+        # Backtest Equity Curve in Card Container
+        with st.container(border=True):
+            st.markdown("#### Strategy Equity Growth Curve")
+            equity_fig = FinancialPlotter.plot_backtest_equity_curve(backtest_df, ticker_input)
+            st.plotly_chart(equity_fig, use_container_width=True)
+
+        with st.container(border=True):
+            st.markdown("#### Position Signal Breakdown")
+            pos_counts = backtest_df["Signal"].value_counts()
+            long_days = int(pos_counts.get(1.0, 0))
+            cash_days = int(pos_counts.get(0.0, 0))
+            st.write(
+                f"**Long Market Exposure**: {long_days} days ({(long_days / len(backtest_df))*100:.1f}%) | "
+                f"**Cash Preservation**: {cash_days} days ({(cash_days / len(backtest_df))*100:.1f}%) | "
+                f"**Total Rebalance Trades**: {bt_summary['total_trades']}"
+            )
 
     # Tab 4: Research Methodology & Citations
     with tab_methodology:
-        st.markdown("### Theoretical Framework and Mathematical Formulations")
+        with st.container(border=True):
+            st.markdown("### Theoretical Framework and Mathematical Formulations")
 
-        st.markdown(
-            """
-            #### 1. Time Series Decomposition (Zhang's Additive Framework)
-            Following **Zhang (2003)**, the observed stock price series \( Y_t \) is formulated as a linear and non-linear composite:
-            """
-        )
-        st.latex(r"Y_t = L_t + N_t + \epsilon_t")
-        st.markdown(
-            """
-            where:
-            - \( L_t \) represents the linear trend and drift, estimated via L2-regularized Ridge Regression:
-            """
-        )
-        st.latex(r"L_t = \mathbf{w}_{lin}^T \mathbf{x}_t + b_{lin}")
-        st.markdown(
-            """
-            - \( N_t \) represents the non-linear high-dimensional dynamics, mapped by Support Vector Regression (SVR) and Deep Recurrent LSTM.
-            """
-        )
-
-        st.markdown("#### 2. Support Vector Regression (SVR with RBF Kernel)")
-        st.latex(
-            r"\min_{\mathbf{w}, b, \xi, \xi^*} \frac{1}{2} \|\mathbf{w}\|^2 + C \sum_{i=1}^N (\xi_i + \xi_i^*)"
-        )
-        st.latex(
-            r"\text{s.t. } y_i - \mathbf{w}^T \phi(\mathbf{x}_i) - b \le \epsilon + \xi_i, \quad \mathbf{w}^T \phi(\mathbf{x}_i) + b - y_i \le \epsilon + \xi_i^*"
-        )
-        st.markdown(
-            "Using the Radial Basis Function (RBF) Kernel: \( K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2) \)."
-        )
-
-        st.markdown("#### 3. Deep LSTM Recurrent Neural Network")
-        st.latex(r"f_t = \sigma(\mathbf{W}_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f)")
-        st.latex(r"i_t = \sigma(\mathbf{W}_i [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i)")
-        st.latex(r"\tilde{\mathbf{C}}_t = \tanh(\mathbf{W}_c [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_c)")
-        st.latex(r"\mathbf{C}_t = f_t * \mathbf{C}_{t-1} + i_t * \tilde{\mathbf{C}}_t")
-        st.latex(r"o_t = \sigma(\mathbf{W}_o [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o)")
-        st.latex(r"\mathbf{h}_t = o_t * \tanh(\mathbf{C}_t)")
-
-        st.markdown("#### 4. Stacked Generalization Meta-Learner (Wolpert 1992)")
-        st.latex(
-            r"\hat{Y}_{t+1} = \Phi\left( \hat{y}_{t+1}^{(lstm)}, \hat{y}_{t+1}^{(svr)}, \hat{y}_{t+1}^{(linear)} \right)"
-        )
-        st.markdown(
-            """
-            The Level-1 meta-estimator minimizes out-of-fold generalization variance without subjective heuristic weighting.
-            """
-        )
-
-        st.markdown("---")
-        st.markdown("### Academic Paper Citations")
-
-        citations = [
-            (
-                "Zhang, G. P. (2003)",
-                "Time series forecasting using a hybrid ARIMA and neural network model.",
-                "Neurocomputing, 50, 159-175.",
-                "https://doi.org/10.1016/S0925-2312(01)00702-0",
-            ),
-            (
-                "Patel, J., Shah, S., Thakkar, P., & Kotecha, K. (2015)",
-                "Predicting stock and stock price index movement using Trend Deterministic Data Preparation and machine learning techniques.",
-                "Applied Soft Computing, 35, 745-753.",
-                "https://doi.org/10.1016/j.asoc.2015.06.019",
-            ),
-            (
-                "Wolpert, D. H. (1992)",
-                "Stacked generalization.",
-                "Neural Networks, 5(2), 241-259.",
-                "https://doi.org/10.1016/S0893-6080(05)80023-1",
-            ),
-            (
-                "Fischer, T., & Krauss, C. (2018)",
-                "Deep learning with long short-term memory networks for financial market predictions.",
-                "European Journal of Operational Research, 270(2), 654-669.",
-                "https://doi.org/10.1016/j.ejor.2017.11.027",
-            ),
-        ]
-
-        for author, title, journal, link in citations:
             st.markdown(
-                f'<div class="citation-box">'
-                f'<strong>{author}</strong>. <em>"{title}"</em>. {journal} '
-                f'<a href="{link}" target="_blank">[DOI Link]</a>'
-                f'</div>',
-                unsafe_allow_html=True,
+                """
+                #### 1. Time Series Decomposition (Zhang's Additive Framework)
+                Following **Zhang (2003)**, the observed stock price series \( Y_t \) is formulated as a linear and non-linear composite:
+                """
             )
+            st.latex(r"Y_t = L_t + N_t + \epsilon_t")
+            st.markdown(
+                """
+                where:
+                - \( L_t \) represents the linear trend and drift, estimated via L2-regularized Ridge Regression:
+                """
+            )
+            st.latex(r"L_t = \mathbf{w}_{lin}^T \mathbf{x}_t + b_{lin}")
+            st.markdown(
+                """
+                - \( N_t \) represents the non-linear high-dimensional dynamics, mapped by Support Vector Regression (SVR) and Deep Recurrent LSTM.
+                """
+            )
+
+            st.markdown("#### 2. Support Vector Regression (SVR with RBF Kernel)")
+            st.latex(
+                r"\min_{\mathbf{w}, b, \xi, \xi^*} \frac{1}{2} \|\mathbf{w}\|^2 + C \sum_{i=1}^N (\xi_i + \xi_i^*)"
+            )
+            st.latex(
+                r"\text{s.t. } y_i - \mathbf{w}^T \phi(\mathbf{x}_i) - b \le \epsilon + \xi_i, \quad \mathbf{w}^T \phi(\mathbf{x}_i) + b - y_i \le \epsilon + \xi_i^*"
+            )
+            st.markdown(
+                "Using the Radial Basis Function (RBF) Kernel: \( K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2) \)."
+            )
+
+            st.markdown("#### 3. Deep LSTM Recurrent Neural Network")
+            st.latex(r"f_t = \sigma(\mathbf{W}_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f)")
+            st.latex(r"i_t = \sigma(\mathbf{W}_i [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i)")
+            st.latex(r"\tilde{\mathbf{C}}_t = \tanh(\mathbf{W}_c [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_c)")
+            st.latex(r"\mathbf{C}_t = f_t * \mathbf{C}_{t-1} + i_t * \tilde{\mathbf{C}}_t")
+            st.latex(r"o_t = \sigma(\mathbf{W}_o [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o)")
+            st.latex(r"\mathbf{h}_t = o_t * \tanh(\mathbf{C}_t)")
+
+            st.markdown("#### 4. Stacked Generalization Meta-Learner (Wolpert 1992)")
+            st.latex(
+                r"\hat{Y}_{t+1} = \Phi\left( \hat{y}_{t+1}^{(lstm)}, \hat{y}_{t+1}^{(svr)}, \hat{y}_{t+1}^{(linear)} \right)"
+            )
+            st.markdown(
+                """
+                The Level-1 meta-estimator minimizes out-of-fold generalization variance without subjective heuristic weighting.
+                """
+            )
+
+        with st.container(border=True):
+            st.markdown("### Academic Paper Citations")
+
+            citations = [
+                (
+                    "Zhang, G. P. (2003)",
+                    "Time series forecasting using a hybrid ARIMA and neural network model.",
+                    "Neurocomputing, 50, 159-175.",
+                    "https://doi.org/10.1016/S0925-2312(01)00702-0",
+                ),
+                (
+                    "Patel, J., Shah, S., Thakkar, P., & Kotecha, K. (2015)",
+                    "Predicting stock and stock price index movement using Trend Deterministic Data Preparation and machine learning techniques.",
+                    "Applied Soft Computing, 35, 745-753.",
+                    "https://doi.org/10.1016/j.asoc.2015.06.019",
+                ),
+                (
+                    "Wolpert, D. H. (1992)",
+                    "Stacked generalization.",
+                    "Neural Networks, 5(2), 241-259.",
+                    "https://doi.org/10.1016/S0893-6080(05)80023-1",
+                ),
+                (
+                    "Fischer, T., & Krauss, C. (2018)",
+                    "Deep learning with long short-term memory networks for financial market predictions.",
+                    "European Journal of Operational Research, 270(2), 654-669.",
+                    "https://doi.org/10.1016/j.ejor.2017.11.027",
+                ),
+            ]
+
+            for author, title, journal, link in citations:
+                st.markdown(
+                    f'<div class="citation-box">'
+                    f'<strong>{author}</strong>. <em>"{title}"</em>. {journal} '
+                    f'<a href="{link}" target="_blank">[DOI Link]</a>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
 
     # Footer
     st.markdown(
