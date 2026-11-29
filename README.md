@@ -66,27 +66,55 @@ The architecture synthesizes methodologies from four foundational peer-reviewed 
 ### Mathematical Formulation
 
 #### 1. Time Series Decomposition (Zhang, 2003)
-The observed asset price series $Y_t$ is decomposed into linear trend $L_t$ and non-linear component $N_t$:
-$$Y_t = L_t + N_t + \epsilon_t$$
 
-- **Linear Estimator**: Captured via L2-regularized Ridge Regression:
-  $$\min_{\mathbf{w}} \|\mathbf{y} - \mathbf{X}\mathbf{w}\|_2^2 + \alpha \|\mathbf{w}\|_2^2$$
-- **Non-Linear Structural Boundary**: Modeled via Support Vector Regression (SVR) with Radial Basis Function (RBF) kernel:
-  $$N_t = \sum_{i \in SV} (\alpha_i - \alpha_i^*) K(\mathbf{x}_i, \mathbf{x}_t) + b_{svr}$$
-  where $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$.
+The observed asset price series $Y_t$ is decomposed into a linear trend $L_t$, a non-linear component $N_t$, and a stochastic residual $\epsilon_t$:
+
+$$
+Y_t = L_t + N_t + \epsilon_t
+$$
+
+**Linear Estimator**  
+Captured via L2-regularized Ridge Regression:
+
+$$
+\min_{\mathbf{w}} \|\mathbf{y} - \mathbf{X}\mathbf{w}\|_2^2 + \alpha \|\mathbf{w}\|_2^2
+$$
+
+**Non-Linear Structural Boundary**  
+Modeled via Support Vector Regression (SVR) with Radial Basis Function (RBF) kernel:
+
+$$
+N_t = \sum_{i \in \text{SV}} (\alpha_i - \alpha_i^*) K(\mathbf{x}_i, \mathbf{x}_t) + b_{\text{svr}}
+$$
+
+where the RBF kernel is defined as:
+
+$$
+K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)
+$$
 
 #### 2. Recurrent Sequential Modeling (Fischer & Krauss, 2018)
-Deep LSTM captures sequential volatility dynamics over lookback windows ($k = 30$ days):
-$$\mathbf{f}_t = \sigma(\mathbf{W}_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f)$$
-$$\mathbf{i}_t = \sigma(\mathbf{W}_i [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i)$$
-$$\mathbf{\tilde{C}}_t = \tanh(\mathbf{W}_c [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_c)$$
-$$\mathbf{C}_t = \mathbf{f}_t \odot \mathbf{C}_{t-1} + \mathbf{i}_t \odot \mathbf{\tilde{C}}_t$$
-$$\mathbf{o}_t = \sigma(\mathbf{W}_o [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o)$$
-$$\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{C}_t)$$
+
+Deep LSTM captures sequential volatility dynamics and temporal memory over lookback windows ($k = 30$ trading days):
+
+$$
+\begin{aligned}
+\mathbf{f}_t &= \sigma(\mathbf{W}_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f) \\
+\mathbf{i}_t &= \sigma(\mathbf{W}_i [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_i) \\
+\mathbf{\tilde{C}}_t &= \tanh(\mathbf{W}_c [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_c) \\
+\mathbf{C}_t &= \mathbf{f}_t \odot \mathbf{C}_{t-1} + \mathbf{i}_t \odot \mathbf{\tilde{C}}_t \\
+\mathbf{o}_t &= \sigma(\mathbf{W}_o [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_o) \\
+\mathbf{h}_t &= \mathbf{o}_t \odot \tanh(\mathbf{C}_t)
+\end{aligned}
+$$
 
 #### 3. Stacked Generalization (Wolpert, 1992)
-Base estimators generate Level-0 out-of-fold prediction vectors. The Level-1 meta-estimator learns non-negative weights:
-$$\hat{Y}_{t+1} = \Phi\left(\hat{y}_{t+1}^{(lstm)}, \hat{y}_{t+1}^{(svr)}, \hat{y}_{t+1}^{(linear)}\right) = w_{lstm}\hat{y}_{lstm} + w_{svr}\hat{y}_{svr} + w_{lr}\hat{y}_{lr} + b_{meta}$$
+
+Base estimators generate Level-0 out-of-fold prediction vectors. The Level-1 meta-estimator learns optimal combination weights:
+
+$$
+\hat{Y}_{t+1} = \Phi\left(\hat{y}_{t+1}^{(\text{lstm})}, \hat{y}_{t+1}^{(\text{svr})}, \hat{y}_{t+1}^{(\text{linear})}\right) = w_{\text{lstm}}\hat{y}_{\text{lstm}} + w_{\text{svr}}\hat{y}_{\text{svr}} + w_{\text{lr}}\hat{y}_{\text{lr}} + b_{\text{meta}}
+$$
 
 ---
 
@@ -200,7 +228,6 @@ pytest tests/ -v
 
 ---
 
-## 7. License & Attribution
+## 7. Author & Attribution
 
-Distributed under the **MIT License**. See `LICENSE` for details.  
 Developed by **Chaitanya Gaur** for quantitative research and financial machine learning portfolio presentation.
