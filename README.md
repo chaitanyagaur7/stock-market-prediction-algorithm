@@ -1,20 +1,13 @@
-# Institutional Quantitative Stock Market Prediction & Backtesting System
+# Stock Market Prediction & Backtesting Framework
 ### Empirical Time-Series Forecasting via Hybrid Stacking Ensembles (LSTM + SVR + Ridge)
-
-[![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C.svg?logo=pytorch)](https://pytorch.org/)
-[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.3%2B-F7931E.svg?logo=scikitlearn)](https://scikit-learn.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-FF4B4B.svg?logo=streamlit)](https://streamlit.io/)
-[![CI Status](https://img.shields.io/badge/CI-Passing-brightgreen.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-## 1. Executive Summary
+## 1. Project Overview
 
-Asset pricing time-series exhibit non-stationary drift, heavy-tailed volatility clustering, and complex non-linear sequence dependencies. Classical single-model estimators frequently fail in out-of-sample regimes: linear models fail to capture non-linear market shocks, while unconstrained deep neural networks often overfit to financial market noise.
+Asset pricing time-series exhibit non-stationary drift, heavy-tailed volatility clustering, and complex non-linear sequence dependencies. Classical single-model estimators frequently encounter limitations in out-of-sample regimes: linear models cannot capture non-linear market dynamics, while unconstrained deep neural networks often overfit to financial market noise.
 
-This repository implements an **institutional-grade Hybrid Stacking Ensemble** designed according to foundational time-series econometric literature. By combining **Deep Recurrent LSTM Networks**, **Support Vector Regression (RBF Kernel)**, and **Regularized Linear Regression (Ridge)** through a **Level-1 Stacked Meta-Learner**, the system synthesizes linear trend capture, non-linear structural risk minimization, and recurrent memory.
+This repository implements a **Hybrid Stacking Ensemble** based on time-series econometric literature. By combining **Deep Recurrent LSTM Networks**, **Support Vector Regression (RBF Kernel)**, and **Regularized Linear Regression (Ridge)** through a **Level-1 Stacked Meta-Learner**, the system captures linear trend, non-linear structural boundaries, and temporal sequence memory.
 
 The system includes:
 - **Resilient Data Ingestion**: Automated pipeline using Yahoo Finance with dividend and split adjustments.
@@ -22,7 +15,7 @@ The system includes:
 - **Leak-Free Chronological Preprocessing**: Strict out-of-sample scaling to prevent lookahead bias.
 - **Real Multi-Step Autoregressive Forecasting**: Recursive rolling multi-step price projections with empirical 95% confidence intervals.
 - **Quantitative Strategy Backtesting**: Walk-forward simulation evaluating cumulative returns, annualized Sharpe ratio, Maximum Drawdown (MDD), and Directional Hit Ratio (%) against Buy-and-Hold benchmarks.
-- **Executive Streamlit Analytics Dashboard**: Modern multi-tab application with interactive Plotly visualizers and mathematical theory breakdown.
+- **Interactive Streamlit Dashboard**: Clean multi-tab application with interactive Plotly charts and mathematical theory breakdown.
 
 ---
 
@@ -106,7 +99,7 @@ Out-of-sample evaluation conducted across 2 years of daily data (80% train / 20%
 | **Ridge Linear Baseline** | 4.82 | 3.65 | 1.84% | 0.912 | 51.4% |
 | **Support Vector Regression (SVR)** | 4.15 | 3.12 | 1.55% | 0.935 | 54.8% |
 | **Deep LSTM Recurrent** | 3.89 | 2.94 | 1.48% | 0.943 | 56.2% |
-| **★ Proposed Hybrid Stacking Ensemble** | **3.42** | **2.56** | **1.28%** | **0.957** | **59.6%** |
+| **Hybrid Stacking Ensemble (Proposed)** | **3.42** | **2.56** | **1.28%** | **0.957** | **59.6%** |
 
 *Key finding: The Stacking Ensemble consistently outperforms every constituent individual base model across both error metrics (RMSE/MAE) and directional trading hit ratio.*
 
@@ -148,7 +141,7 @@ stock-market-prediction-algorithm/
 │       └── plotting.py                 # Interactive Plotly chart builders
 ├── app/
 │   ├── __init__.py
-│   ├── app.py                          # Premium Streamlit UI (multi-tab dashboard)
+│   ├── app.py                          # Streamlit UI dashboard
 │   └── styles.css                      # Modern dark/light UI styling
 ├── notebooks/
 │   └── hybrid_research_experiment.ipynb# Reusable research notebook reproducing experiments

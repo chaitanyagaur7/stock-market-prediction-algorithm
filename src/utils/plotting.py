@@ -191,7 +191,7 @@ class FinancialPlotter:
                 go.Scatter(
                     x=dates,
                     y=preds["hybrid"],
-                    name="★ Hybrid Ensemble (Proposed)",
+                    name="Hybrid Ensemble (Proposed)",
                     line=dict(color="#0284C7", width=2.5),
                 )
             )
